@@ -1,0 +1,1 @@
+SuperCalcee: a domain-aware scientific calculator and symbolic CAS desktop app built with React 19, Electron, FastAPI, and SymPy. 368 formulas, 85+ CODATA constants, exact SymPy calculus, and verified SciPy numerical solvers — all local, all MIT-licensed.

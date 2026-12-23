@@ -1,0 +1,133 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 110px;
+      gap: 28px;
+      font-family: "Inter", sans-serif;
+    }
+    #cas-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 1460px;
+    }
+    #cas-title {
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+    }
+    #cas-title span {
+      color: #ffb340;
+    }
+    #cas-tags {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: #d1d1d6;
+    }
+    #cas-frame-wrap {
+      width: 1180px;
+    }
+    #cas-frame {
+      width: 1180px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #000000;
+      border: 1px solid rgba(255, 149, 0, 0.42);
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.85), 0 0 70px rgba(255, 149, 0, 0.14);
+    }
+    #cas-shot {
+      width: 1180px;
+      height: auto;
+      display: block;
+    }
+    #cas-result-bar {
+      width: 1460px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 28px;
+      border-radius: 16px;
+      background: #1c1c1e;
+      border: 1px solid rgba(255, 149, 0, 0.35);
+      font-family: "JetBrains Mono", monospace;
+    }
+    #cas-eq {
+      font-size: 28px;
+      color: #ffffff;
+    }
+    #cas-eq strong {
+      color: #ffb340;
+      font-weight: 700;
+    }
+    #cas-latency {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+      font-size: 28px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-cas" data-width="1920" data-height="1080">
+    <div id="cas-top" class="clip" data-start="0.04" data-duration="4.36" data-track-index="1">
+      <div id="cas-title">Symbolic <span>CAS Studio</span></div>
+      <div id="cas-tags">Simplify · Factor · Diff · Integrate · Solve</div>
+    </div>
+
+    <div id="cas-frame-wrap" class="clip" data-start="0" data-duration="4.4" data-track-index="2">
+      <div id="cas-frame">
+        <img id="cas-shot" src="assets/img/cas-studio.png" alt="SuperCalcee Symbolic CAS Studio" />
+      </div>
+    </div>
+
+    <div id="cas-result-bar" class="clip" data-start="0.55" data-duration="3.85" data-track-index="3">
+      <div id="cas-eq">d/dx (x**3 * sin(x)) &nbsp;→&nbsp; <strong>x**3*cos(x) + 3*x**2*sin(x)</strong></div>
+      <div id="cas-latency">SymPy · 75ms</div>
+    </div>
+  </div>
+
+  <script>
+    // beat-locked: 8.74s global (0.04s local)
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      "#cas-frame",
+      { opacity: 0, scale: 0.94, y: 18 },
+      { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "expo.out" },
+      0
+    );
+    tl.fromTo(
+      "#cas-top",
+      { opacity: 0, y: -12 },
+      { opacity: 1, y: 0, duration: 0.36, ease: "power4.out" },
+      0.04
+    );
+    tl.fromTo(
+      "#cas-result-bar",
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, duration: 0.38, ease: "power4.out" },
+      0.55
+    );
+    // Gentle camera push inside demo shot to keep motion alive through the hold
+    tl.to(
+      "#cas-frame",
+      { scale: 1.028, duration: 3.1, ease: "power1.inOut" },
+      0.8
+    );
+    tl.to(
+      ["#cas-top", "#cas-frame", "#cas-result-bar"],
+      { opacity: 0, duration: 0.24, ease: "power3.in" },
+      4.1
+    );
+    window.__timelines["scene-cas"] = tl;
+  </script>
+</template>

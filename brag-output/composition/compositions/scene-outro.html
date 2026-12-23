@@ -1,0 +1,92 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      text-align: center;
+      font-family: "Inter", sans-serif;
+    }
+    #outro-logo-wrap {
+      margin-bottom: 6px;
+    }
+    #outro-logo {
+      width: 148px;
+      height: 148px;
+      border-radius: 34px;
+      display: block;
+      border: 1px solid rgba(255, 149, 0, 0.4);
+      box-shadow: 0 24px 80px rgba(255, 149, 0, 0.25);
+    }
+    #outro-title {
+      font-size: 88px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: #ffffff;
+    }
+    #outro-tagline {
+      font-size: 32px;
+      font-weight: 500;
+      color: #d1d1d6;
+    }
+    #outro-meta {
+      margin-top: 8px;
+      padding: 12px 26px;
+      border-radius: 999px;
+      background: #1c1c1e;
+      border: 1px solid rgba(255, 149, 0, 0.35);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: #ffb340;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-outro" data-width="1920" data-height="1080">
+    <div id="outro-logo-wrap" class="clip" data-start="0" data-duration="2.6" data-track-index="1">
+      <img id="outro-logo" src="assets/img/logo.png" alt="SuperCalcee Logo" />
+    </div>
+    <div id="outro-title" class="clip" data-start="0.07" data-duration="2.53" data-track-index="2">
+      SuperCalcee
+    </div>
+    <div id="outro-tagline" class="clip" data-start="0.22" data-duration="2.38" data-track-index="3">
+      Open-source scientific calculator &amp; symbolic CAS.
+    </div>
+    <div id="outro-meta" class="clip" data-start="0.34" data-duration="2.26" data-track-index="4">
+      MIT License · github.com/MasterZ1311/SuperCalcee
+    </div>
+  </div>
+
+  <script>
+    // beat-locked: 17.47s global (0.07s local)
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      "#outro-logo",
+      { opacity: 0, scale: 0.85 },
+      { opacity: 1, scale: 1, duration: 0.45, ease: "expo.out" },
+      0
+    );
+    tl.fromTo(
+      "#outro-title",
+      { opacity: 0, y: 14, filter: "blur(6px)" },
+      { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.38, ease: "power4.out" },
+      0.07
+    );
+    tl.fromTo(
+      "#outro-tagline",
+      { opacity: 0, y: 10 },
+      { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" },
+      0.22
+    );
+    tl.fromTo(
+      "#outro-meta",
+      { opacity: 0, y: 10 },
+      { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" },
+      0.34
+    );
+    window.__timelines["scene-outro"] = tl;
+  </script>
+</template>

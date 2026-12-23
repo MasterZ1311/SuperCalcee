@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="amberGrad" x1="78" y1="22" x2="46" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFB340" />
+      <stop offset="55%" stop-color="#FF9500" />
+      <stop offset="100%" stop-color="#FF7A00" />
+    </linearGradient>
+  </defs>
+
+  <!-- Dark obsidian tile matching app OLED theme -->
+  <rect width="128" height="128" rx="28" fill="#121214" />
+
+  <!-- Off-white orbital ring segments with clean gaps for nodes & integral -->
+  <g stroke="#F5F5F7" stroke-width="5.5" stroke-linecap="round">
+    <path d="M51 34.5 A32 32 0 0 1 65 32" />
+    <path d="M77 35 A32 32 0 0 1 92.5 52" />
+    <path d="M92.5 73 A32 32 0 0 1 88 81" />
+    <path d="M71 94 A32 32 0 0 1 35 76" />
+    <path d="M32.5 67 A32 32 0 0 1 39 46" />
+  </g>
+
+  <!-- Interlocking stylized amber integral mark -->
+  <path
+    d="M82 28C74.5 23.5 68.5 27.5 66.5 39L60.5 88C58.5 99.5 52.5 104 45 99.5"
+    stroke="url(#amberGrad)"
+    stroke-width="11"
+    stroke-linecap="round"
+  />
+  <circle cx="84.5" cy="30.5" r="5.5" fill="#FFB340" />
+  <circle cx="42.5" cy="97" r="5.5" fill="#FF7A00" />
+
+  <!-- Three minimal geometric orbital nodes -->
+  <circle cx="42" cy="41.5" r="5.5" fill="#F5F5F7" />
+  <circle cx="94" cy="63" r="5.5" fill="#F5F5F7" />
+  <circle cx="81" cy="89" r="5.5" fill="#F5F5F7" />
+</svg>

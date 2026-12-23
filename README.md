@@ -4,113 +4,207 @@
 
 <h1 align="center">SuperCalcee</h1>
 
-[![CI](https://github.com/MasterZ1311/SuperCalcee/actions/workflows/ci.yml/badge.svg)](https://github.com/MasterZ1311/SuperCalcee/actions/workflows/ci.yml)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg)](https://www.python.org/)
-[![React 19](https://img.shields.io/badge/react-19-61dafb.svg)](https://react.dev/)
-[![Electron](https://img.shields.io/badge/electron-41-47848F.svg)](https://www.electronjs.org/)
-[![Code Style: Ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
-[![Type Checked: Mypy](https://img.shields.io/badge/type%20checked-mypy-blue.svg)](https://mypy-lang.org/)
-[![Security: Audited](https://img.shields.io/badge/security-audited-success.svg)](docs/CI.md)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+<p align="center">
+  <strong>Domain-aware scientific calculator and symbolic CAS desktop platform built with React 19, Electron, FastAPI, and SymPy.</strong>
+</p>
 
-SuperCalcee is an advanced, domain-aware scientific calculator and symbolic computation platform. Designed with a dual-stack architecture combining a **React 19 / Electron** desktop shell with a **FastAPI / SymPy** scientific Python backend, SuperCalcee provides physical unit validation, computer algebra system (CAS) capabilities, and domain-specific formula engines across multi-disciplinary fields.
+<p align="center">
+  <a href="https://github.com/MasterZ1311/SuperCalcee/actions/workflows/ci.yml"><img src="https://github.com/MasterZ1311/SuperCalcee/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg" alt="Python 3.10+" /></a>
+  <a href="https://react.dev/"><img src="https://img.shields.io/badge/react-19-61dafb.svg" alt="React 19" /></a>
+  <a href="https://www.electronjs.org/"><img src="https://img.shields.io/badge/electron-41-47848F.svg" alt="Electron 41" /></a>
+  <a href="https://github.com/MasterZ1311/SuperCalcee/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/release-v1.0.0-FF9500.svg" alt="Release v1.0.0" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
+</p>
+
+<p align="center">
+  <a href="brag-output/brag.mp4">
+    <img src="brag-output/brag.jpg" alt="SuperCalcee Launch Video Preview" width="840" />
+  </a>
+  <br />
+  <sub>Click preview to watch the 20-second launch demo (<code>brag-output/brag.mp4</code>).</sub>
+</p>
+
+SuperCalcee pairs a hardened **React 19 / Electron** desktop interface with a local **FastAPI / SymPy / SciPy** computational server. Run exact symbolic calculus, verified numerical solvers, Boolean logic simplification, compound unit conversions, and **368** scientific/financial formulas offline on your machine.
+
+---
 
 ## Screenshots
 
-| Symbolic CAS Studio | Standard Calculator |
+| Scientific Mode (7-Column OLED Keypad) | Symbolic CAS Studio (SymPy) |
 | :---: | :---: |
-| ![SuperCalcee Symbolic CAS Studio](docs/assets/cas-studio.png) | ![SuperCalcee Standard Calculator](docs/assets/standard-calculator.png) |
+| ![SuperCalcee Scientific Mode](docs/assets/scientific-mode.png) | ![SuperCalcee Symbolic CAS Studio](docs/assets/cas-studio.png) |
 
 ---
 
-## Key Features
+## Features
 
-* **Multi-Domain Calculation Engines**: Dedicated computational modules for Physics, Astrophysics, Chemistry, Biology, Computer Science, and Quantitative Finance.
-* **Computer Algebra System (CAS)**: Symbolic differentiation, integration, algebraic root solving, and simplification powered by SymPy.
-* **Dimensional Analysis & Physical Constants**: Enforces SI unit compatibility and integrates CODATA 2022 physical constants.
-* **Modular Formula Section Store**: Browse, install, and execute domain-specific formula packs (e.g. Classical Mechanics, Thermodynamics, Corporate Finance, Geometry).
-* **Custom Formula Builder**: Create, test, and save custom formulas with dynamic variable bindings.
-* **Dynamic Scientific Keypad**: Context-sensitive keypad layouts configured for domain modes.
+| Capability | Details |
+| --- | --- |
+| **Standard & Scientific Keypad** | iOS-inspired OLED keypad with 12-significant-digit precision, DEG/RAD toggle, memory registers (`MC`/`M+`/`M-`/`MR`), repeated equals, and keyboard input |
+| **Symbolic CAS Studio** | SymPy-powered `Simplify`, `Factor`, `Expand`, `Differentiate`, `Integrate`, `Limit`, and `Solve Equation` with `^` → `**` normalization, latency badge, and cancellation (`AbortController`) |
+| **Verified Numerical Solvers** | SciPy/NumPy root finding, adaptive quadrature, Richardson extrapolation derivatives, and directional limits with residual and error metadata |
+| **Logic & Big-O Studio** | Propositional Boolean expression simplification (`&`, `|`, `~`, `∧`, `∨`, `→`) and asymptotic growth rate classification |
+| **Compound Unit Converter** | 12 instant offline conversion categories plus a SymPy-backed free-form dimensional converter (e.g., `100 * kilometer / hour` → `meter / second`) |
+| **368 Domain Formulas** | 71 built-in presets + 297 modular formulas across 14 offline `.zip` packs covering Physics, Astrophysics, Chemistry, Biology, Finance, Computer Science, and Math |
+| **85+ CODATA Constants** | Searchable constant popover plus domain-aware auto-binding (`CONST` badge) so formulas prefill `G`, `c`, `h`, `hbar`, `sigma`, `k_B`, and `R` without clashing with geometry or finance variables |
+| **Custom Formula Builder** | Define, test-run, edit, and persist custom formulas with inline validation in `localStorage` |
+| **Security Hardening** | AST allowlist expression parser (zero `eval()`), CORS allowlist (`GET`, `POST`, `DELETE`, `OPTIONS`), loopback/token-gated `/shutdown`, Electron `contextIsolation` + `sandbox` + CSP, and CI Gitleaks/audit gates |
 
 ---
 
-## System Architecture Overview
-
-SuperCalcee decouples computational logic from frontend presentation via a 7-layer architecture:
+## Architecture
 
 ```text
-+-------------------------------------------------------------+
-|                  React 19 / Electron Desktop Shell          |
-+-------------------------------------------------------------+
-                              |
-                     REST API Transport (HTTP)
-                              |
-+-------------------------------------------------------------+
-|                  FastAPI Scientific Backend Server          |
-|  +-------------------------------------------------------+  |
-|  | AST Parser & Logic Engine                             |  |
-|  +-------------------------------------------------------+  |
-|  | Dimensional Analysis Engine & CODATA Constants        |  |
-|  +-------------------------------------------------------+  |
-|  | SymPy Computer Algebra System (CAS) Engine            |  |
-|  +-------------------------------------------------------+  |
-|  | Formula Engine & Domain Modules (Physics, Finance...)   |  |
-|  +-------------------------------------------------------+  |
-+-------------------------------------------------------------+
++-----------------------------------------------------------------------+
+|                    React 19 / Electron Desktop Shell                  |
+|  Standard · Units · CAS · Numerical · Logic · 7 Domains · Pack Store  |
++-----------------------------------------------------------------------+
+                                   |
+                        HTTP REST API (40 endpoints)
+                                   |
++-----------------------------------------------------------------------+
+|                    FastAPI Scientific Python Backend                  |
+|  AST Allowlist Parser · SymPy CAS · SciPy Numerical · Pint/SymPy Units|
+|  CODATA 2022 Constants · Formula Pack Manager · Request ID Redaction  |
++-----------------------------------------------------------------------+
 ```
-
-For complete technical specifications, see the [Architecture Guide](docs/ARCHITECTURE.md).
-
----
-
-## Documentation Index
-
-All detailed documentation is organized inside the [`docs/`](docs/) directory:
-
-* [Technical Architecture Guide](docs/ARCHITECTURE.md) - Deep dive into the 7-layer core engine and technology stack.
-* [Setup & Execution Guide](docs/HOW_TO_RUN.md) - Step-by-step instructions to install, run, and package SuperCalcee.
-* [Production Deployment Guide](docs/DEPLOYMENT.md) - Standalone desktop packaging, cloud container deployment (Docker), and web edge hosting.
-* [Mobile Setup & Usage Guide](docs/MOBILE_GUIDE.md) - Run and use SuperCalcee on mobile devices via Wi-Fi LAN, PWA, and Capacitor.
-* [Desktop UI Module Guide](docs/ELECTRON_FRONTEND.md) - React 19 and Electron architecture, UI components, and state management.
-* [Scientific Backend Engine Guide](docs/PYTHON_BACKEND.md) - FastAPI REST API structure, SymPy CAS integration, and unit conversion services.
-* [Continuous Integration (CI) Pipeline](docs/CI.md) - Automated regression testing, linters, formatting, type checking, and security scans.
-* [Automated Testing Guide](docs/TESTING.md) - Comprehensive backend (pytest) and frontend (node:test) testing structure.
-* [Domain Specifications](docs/SUPERCALCEE.md) - Mathematical and scientific equations across all domain modules.
-* [Design Philosophy](docs/UNDERSTANDING_SUPERCALCEE.md) - Core architectural principles of dimensional awareness and symbolic exactness.
-* [Development Roadmap](docs/FUTURE_SCOPE.md) - Future scope, feature milestones, and expansion objectives.
-* [Refactor Walkthrough](docs/WALKTHROUGH.md) - Summary of modularization changes and repository updates.
 
 ---
 
 ## Quick Start
 
-### 1. Environment Setup
+### Prerequisites
+- **Python 3.10+** (tested in CI on 3.10, 3.11, 3.12, and 3.13)
+- **Node.js 22+** and **npm 10+**
+
+### 1. Clone and install
+
 ```bash
-# Clone the repository
 git clone https://github.com/MasterZ1311/SuperCalcee.git
 cd SuperCalcee
 
-# Create canonical Python virtual environment at repository root
 python -m venv venv
 
-# Activate virtual environment
-# Windows (PowerShell): .\venv\Scripts\activate  |  macOS/Linux: source venv/bin/activate
+# Windows (PowerShell): .\venv\Scripts\activate
+# macOS / Linux:        source venv/bin/activate
 pip install -r requirements.txt
 
-# Install Node frontend dependencies
 npm install
 ```
 
-### 2. Launch Desktop Application
+### 2. Launch the desktop app
+
 ```bash
-# Launches both Vite and Electron (with auto-spawned Python backend)
 npm start
 ```
 
-For comprehensive instructions, production packaging, and troubleshooting, see [HOW_TO_RUN.md](docs/HOW_TO_RUN.md).
+This starts Vite (`http://localhost:5173`), spawns the local FastAPI backend (`http://127.0.0.1:8000`), and opens the Electron window once `/health` responds.
+
+### 3. Try the Python API directly
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/api/v1/cas/differentiate \
+  -H "Content-Type: application/json" \
+  -d '{"expr":"x**3 * sin(x)","variable":"x"}'
+```
+
+```json
+{
+  "success": true,
+  "result": "x**3*cos(x) + 3*x**2*sin(x)"
+}
+```
 
 ---
 
-## License
+## Available Scripts
 
-This project is licensed under the [MIT License](LICENSE).
+| Command | Action |
+| --- | --- |
+| `npm start` | Launch Vite dev server + Electron desktop shell with auto-spawned backend |
+| `npm run dev` | Run Vite frontend dev server only (triggers `predev` formula pack sync) |
+| `npm run dev:lan` | Expose Vite dev server on local Wi-Fi LAN (`--host 0.0.0.0`) |
+| `npm run backend:lan` | Start FastAPI backend bound to `0.0.0.0:8000` for mobile/LAN clients |
+| `npm run build` | Copy canonical `formula_packs_archive/` and build production Vite assets |
+| `npm run package` | Build assets and run `electron-builder --dir` |
+| `npm run lint` | Run ESLint (`src_electron`) and `ruff check` (`src_python`, `tests`) |
+| `npm run format:check` | Verify backend formatting with `ruff format --check` |
+| `npm run typecheck` | Run `mypy src_python` |
+| `npm test` | Run frontend `node:test` suite (84 tests) and backend `pytest` suite (367 tests) |
+| `npm run test:security` | Run AST allowlist & input sanitization regression tests |
+| `npm run audit` | Run `npm audit --audit-level=high` and `pip_audit` |
+
+---
+
+## Configuration
+
+| Environment Variable | Default | Purpose |
+| --- | --- | --- |
+| `HOST` / `BACKEND_HOST` | `127.0.0.1` | FastAPI bind address |
+| `PORT` / `BACKEND_PORT` | `8000` | FastAPI bind port |
+| `ALLOWED_ORIGINS` | Loopback + RFC-1918 LAN regex | Comma-separated CORS origin allowlist |
+| `SUPERCALCEE_SHUTDOWN_TOKEN` | unset | Optional header token (`X-Shutdown-Token`) permitting remote `POST /shutdown` (loopback callers are allowed by default) |
+| `SUPERCALCEE_STORAGE_DIR` | OS AppData / `~/.config/SuperCalcee/installed_packs` | Override extracted formula pack directory |
+| `VITE_API_BASE_URL` | `http://127.0.0.1:8000` | Override frontend backend base URL at build time |
+
+---
+
+## Repository Structure
+
+```text
+SuperCalcee/
+├── formula_packs_archive/   # Canonical 14 .zip formula packs + catalog.json
+├── src_python/              # FastAPI API (40 endpoints), SymPy CAS, SciPy solvers,
+│   ├── cas/                 #   AST parser, CODATA constants, units, validation,
+│   ├── constants/           #   domain modules, and pack_manager.py
+│   ├── domains/
+│   ├── formula_engine/
+│   ├── numerical/
+│   ├── security/
+│   ├── units/
+│   └── validation/
+├── src_electron/            # React 19 + Electron 41 shell
+│   ├── scripts/             # copy-formula-packs.mjs (syncs canonical archives on dev/build/test)
+│   ├── public/              # Brand SVG/PNG/ICO icons + manifest.json
+│   ├── src/components/      # Keypad, CASStudio, NumericalSolvers, LogicStudio, UnitConverter, Store
+│   ├── src/data/            # 85+ constants, 71 presets, 14 pack JSONs, packRegistry
+│   └── test/                # 84 node:test unit & Electron security tests
+├── tests/                   # 367 pytest backend & security regression tests
+├── docs/                    # Architecture, API, security, deployment & testing guides
+├── brag-output/             # 20s launch video (brag.mp4), poster, storyboard & share copy
+└── .github/workflows/ci.yml # Python 3.10–3.13, Node 22, Electron check, audits, Gitleaks
+```
+
+---
+
+## Documentation Index
+
+| Guide | Description |
+| --- | --- |
+| [Architecture Guide](docs/ARCHITECTURE.md) | 7-layer core engine and dual-stack design |
+| [Setup & Execution](docs/HOW_TO_RUN.md) | Install, run, and package instructions |
+| [API Reference](docs/API.md) | REST endpoints, request/response envelopes, and error codes |
+| [Numerical Solver Guide](docs/NUMERICAL_SOLVER_GUIDE.md) | Root finding, quadrature, differentiation, and limits |
+| [Secure Expression Language](docs/SECURE_EXPRESSION_LANGUAGE.md) | AST allowlist and input sanitization model |
+| [Electron Security](docs/ELECTRON_SECURITY.md) | Context isolation, sandbox, CSP, and IPC allowlist |
+| [Desktop UI Module Guide](docs/ELECTRON_FRONTEND.md) | React 19 components and state flow |
+| [Python Backend Guide](docs/PYTHON_BACKEND.md) | FastAPI services and SymPy integration |
+| [Mobile Setup Guide](docs/MOBILE_GUIDE.md) | Wi-Fi LAN and PWA usage |
+| [Deployment Guide](docs/DEPLOYMENT.md) | Desktop packaging and Docker deployment |
+| [CI Pipeline](docs/CI.md) | Multi-matrix GitHub Actions workflow |
+| [Testing Guide](docs/TESTING.md) | `pytest` and `node:test` layout |
+| [Validation Rules](docs/VALIDATION_RULES.md) | Domain and numeric constraint checks |
+| [Domain Specifications](docs/SUPERCALCEE.md) | Scientific and financial equations |
+| [Engineering Audit](docs/ENGINEERING_AUDIT.md) | Technical review notes |
+| [Design Philosophy](docs/UNDERSTANDING_SUPERCALCEE.md) | Dimensional awareness and symbolic exactness |
+| [Future Scope](docs/FUTURE_SCOPE.md) | Upcoming roadmap ideas |
+| [Refactor Walkthrough](docs/WALKTHROUGH.md) | Modularization history |
+
+---
+
+## Author & License
+
+Built by **Thenappan T** ([@MasterZ1311](https://github.com/MasterZ1311)).
+
+Licensed under the [MIT License](LICENSE).

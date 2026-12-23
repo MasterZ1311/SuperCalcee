@@ -1,0 +1,117 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 88px 120px;
+      gap: 44px;
+      font-family: "Inter", sans-serif;
+    }
+    #stats-heading {
+      font-size: 58px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      text-align: center;
+    }
+    #stats-heading span {
+      color: #ffb340;
+    }
+    #stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      width: 1640px;
+    }
+    .stat-card {
+      background: #1c1c1e;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 46px 38px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+    }
+    .stat-num {
+      font-size: 92px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: #ffb340;
+      font-family: "JetBrains Mono", monospace;
+    }
+    .stat-label {
+      font-size: 32px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .stat-detail {
+      font-size: 28px;
+      line-height: 1.38;
+      color: #d1d1d6;
+    }
+    #domains-bar {
+      padding: 16px 36px;
+      border-radius: 999px;
+      background: rgba(255, 149, 0, 0.12);
+      border: 1px solid rgba(255, 149, 0, 0.35);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      color: #e5e5ea;
+      letter-spacing: 0.01em;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-stats" data-width="1920" data-height="1080">
+    <div id="stats-heading" class="clip" data-start="0" data-duration="4.3" data-track-index="1">
+      Built for <span>real science.</span>
+    </div>
+
+    <div id="stats-grid">
+      <div id="stat-1" class="stat-card clip" data-start="0.01" data-duration="4.29" data-track-index="2">
+        <div class="stat-num">368</div>
+        <div class="stat-label">Formulas</div>
+        <div class="stat-detail">71 built-in presets + 297 across 14 offline .zip packs</div>
+      </div>
+
+      <div id="stat-2" class="stat-card clip" data-start="0.54" data-duration="3.76" data-track-index="3">
+        <div class="stat-num">85+</div>
+        <div class="stat-label">CODATA Constants</div>
+        <div class="stat-detail">Auto-bound by domain with live CONST badges</div>
+      </div>
+
+      <div id="stat-3" class="stat-card clip" data-start="1.10" data-duration="3.20" data-track-index="4">
+        <div class="stat-num">40</div>
+        <div class="stat-label">API Endpoints</div>
+        <div class="stat-detail">SciPy numerical solvers, Boolean logic &amp; Big-O</div>
+      </div>
+    </div>
+
+    <div id="domains-bar" class="clip" data-start="1.62" data-duration="2.68" data-track-index="5">
+      Physics · Astrophysics · Chemistry · Biology · Finance · Comp Sci · Math
+    </div>
+  </div>
+
+  <script>
+    // beat-locked: 13.11s global (0.01s local)
+    // beat-grid: stat 1 at 13.11s, stat 2 at 13.64s, stat 3 at 14.20s
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#stats-heading", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.35, ease: "power4.out" }, 0);
+    tl.fromTo("#stat-1", { opacity: 0, y: 24, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.36, ease: "power4.out" }, 0.01);
+    tl.fromTo("#stat-2", { opacity: 0, y: 24, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.36, ease: "power4.out" }, 0.54);
+    tl.fromTo("#stat-3", { opacity: 0, y: 24, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.36, ease: "power4.out" }, 1.10);
+    tl.fromTo("#domains-bar", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.34, ease: "expo.out" }, 1.62);
+
+    tl.to(
+      ["#stats-heading", "#stat-1", "#stat-2", "#stat-3", "#domains-bar"],
+      { opacity: 0, duration: 0.24, ease: "power3.in" },
+      4.0
+    );
+    window.__timelines["scene-stats"] = tl;
+  </script>
+</template>

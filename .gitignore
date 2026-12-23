@@ -13,4 +13,5 @@ SuperCalcee/
 src_electron/release/
 src_electron/dist/
 src_electron/public/formula_packs_archive/
+.hyperframes/
 
