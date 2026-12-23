@@ -29,7 +29,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['*.cjs', 'src/**/*.cjs', 'test/**/*.{js,cjs}'],
+    files: ['*.cjs', 'src/**/*.cjs', 'test/**/*.{js,cjs}', 'scripts/**/*.{js,mjs}'],
     extends: [js.configs.recommended],
     languageOptions: {
       ecmaVersion: 'latest',

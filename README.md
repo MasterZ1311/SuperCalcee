@@ -11,6 +11,12 @@
 
 SuperCalcee is an advanced, domain-aware scientific calculator and symbolic computation platform. Designed with a dual-stack architecture combining a **React 19 / Electron** desktop shell with a **FastAPI / SymPy** scientific Python backend, SuperCalcee provides physical unit validation, computer algebra system (CAS) capabilities, and domain-specific formula engines across multi-disciplinary fields.
 
+## Screenshots
+
+| Symbolic CAS Studio | Standard Calculator |
+| :---: | :---: |
+| ![SuperCalcee Symbolic CAS Studio](docs/assets/cas-studio.png) | ![SuperCalcee Standard Calculator](docs/assets/standard-calculator.png) |
+
 ---
 
 ## Key Features
@@ -103,4 +109,4 @@ For comprehensive instructions, production packaging, and troubleshooting, see [
 
 ## License
 
-This project is licensed under the MIT License.
+This project is licensed under the [MIT License](LICENSE).

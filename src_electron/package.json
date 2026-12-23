@@ -7,14 +7,19 @@
   "type": "module",
   "main": "main.cjs",
   "scripts": {
+    "predev": "node scripts/copy-formula-packs.mjs",
     "dev": "vite",
+    "predev:lan": "node scripts/copy-formula-packs.mjs",
     "dev:lan": "vite --host 0.0.0.0",
+    "prebuild": "node scripts/copy-formula-packs.mjs",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "electron:start": "cross-env VITE_DEV_SERVER_URL=http://localhost:5173 electron .",
     "start": "concurrently \"npm run dev\" \"wait-on http://localhost:5173 && npm run electron:start\"",
+    "prepackage": "node scripts/copy-formula-packs.mjs",
     "package": "vite build && electron-builder --dir",
+    "pretest": "node scripts/copy-formula-packs.mjs",
     "test": "node --test test/*.test.js"
   },
   "build": {

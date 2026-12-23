@@ -9,9 +9,9 @@ Each .zip archive contains:
                      formula count, version, and SHA256 integrity checksum.
 
 Output Directories:
-  - formula_packs_archive/ (Project root)
+  - formula_packs_archive/ (Project root, canonical)
   - src_python/formula_packs_archive/ (Python backend bundle)
-  - src_electron/public/formula_packs_archive/ (Frontend public/dist bundle)
+  (Frontend copies from formula_packs_archive/ via src_electron/scripts/copy-formula-packs.mjs)
 """
 
 import hashlib
@@ -157,7 +157,6 @@ def build_archives() -> None:
     target_dirs = [
         base_dir / "formula_packs_archive",
         base_dir / "src_python" / "formula_packs_archive",
-        base_dir / "src_electron" / "public" / "formula_packs_archive",
     ]
 
     for d in target_dirs:
