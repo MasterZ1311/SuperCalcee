@@ -1,4 +1,8 @@
-# SuperCalcee
+<p align="center">
+  <img src="docs/assets/logo.png" alt="SuperCalcee Logo" width="128" height="128" />
+</p>
+
+<h1 align="center">SuperCalcee</h1>
 
 [![CI](https://github.com/MasterZ1311/SuperCalcee/actions/workflows/ci.yml/badge.svg)](https://github.com/MasterZ1311/SuperCalcee/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg)](https://www.python.org/)

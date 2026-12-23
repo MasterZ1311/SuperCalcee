@@ -28,6 +28,8 @@ import {
   Calculator, 
   Ruler,
   Sparkles,
+  Sigma,
+  Binary,
   Atom, 
   Telescope,
   FlaskConical,
@@ -53,6 +55,8 @@ import CustomFormulaBuilder from './components/CustomFormulaBuilder';
 import FormulaStore from './components/FormulaStore';
 import HistoryPanel from './components/HistoryPanel';
 import CASStudio from './components/CASStudio';
+import NumericalSolvers from './components/NumericalSolvers';
+import LogicStudio from './components/LogicStudio';
 import BackendStatusBanner from './components/BackendStatusBanner';
 import { PRESET_FORMULAS } from './data/presetFormulas';
 import { FORMULA_PACKS, loadMultiplePacks, fetchPacksCatalog } from './data/packRegistry';
@@ -64,6 +68,8 @@ const navItems = [
   { id: 'standard', label: 'Standard', icon: <Calculator size={22} /> },
   { id: 'units', label: 'Unit Converter', icon: <Ruler size={22} /> },
   { id: 'cas', label: 'CAS Studio', icon: <Sparkles size={22} /> },
+  { id: 'numerical', label: 'Numerical', icon: <Sigma size={22} /> },
+  { id: 'logic', label: 'Logic & Big-O', icon: <Binary size={22} /> },
   { id: 'physics', label: 'Physics', icon: <Atom size={22} /> },
   { id: 'astrophysics', label: 'Astrophysics', icon: <Telescope size={22} /> },
   { id: 'chemistry', label: 'Chemistry', icon: <FlaskConical size={22} /> },
@@ -102,16 +108,13 @@ function App() {
     }
   });
 
-  // Synchronize installed packs with backend AppData on mount (Option B)
+  // Synchronize installed packs with backend AppData on mount (source of truth when backend responds)
   useEffect(() => {
     fetchPacksCatalog().then(packs => {
-      const backendInstalled = packs.filter(p => p.is_installed).map(p => p.id);
-      if (backendInstalled.length > 0) {
-        setInstalledPackIds(prev => {
-          const union = Array.from(new Set([...prev, ...backendInstalled]));
-          localStorage.setItem('supercalcee_installed_pack_ids', JSON.stringify(union));
-          return union;
-        });
+      if (Array.isArray(packs) && packs.length > 0 && !packs.every(p => p.is_fallback)) {
+        const backendInstalled = packs.filter(p => p.is_installed).map(p => p.id);
+        setInstalledPackIds(backendInstalled);
+        localStorage.setItem('supercalcee_installed_pack_ids', JSON.stringify(backendInstalled));
       }
     }).catch(() => {});
   }, []);
@@ -240,11 +243,19 @@ function App() {
     }
 
     if (activeTab === 'units') {
-      return <UnitConverter />;
+      return <UnitConverter onCalculationComplete={handleAddHistory} />;
     }
 
     if (activeTab === 'cas') {
-      return <CASStudio />;
+      return <CASStudio onCalculationComplete={handleAddHistory} />;
+    }
+
+    if (activeTab === 'numerical') {
+      return <NumericalSolvers onCalculationComplete={handleAddHistory} />;
+    }
+
+    if (activeTab === 'logic') {
+      return <LogicStudio onCalculationComplete={handleAddHistory} />;
     }
 
     if (activeTab === 'store') {
@@ -393,8 +404,17 @@ function App() {
 
       {/* Sidebar Navigation */}
       <aside className={`sidebar ${isMobileNavOpen ? 'mobile-open' : ''}`}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
-          <h1 style={{ margin: 0, textAlign: 'left' }}>SuperCalcee</h1>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', padding: '0 0.35rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+            <img
+              src="./favicon.svg"
+              alt="SuperCalcee Logo"
+              width={32}
+              height={32}
+              style={{ borderRadius: '8px', flexShrink: 0, display: 'block' }}
+            />
+            <h1 style={{ margin: 0, textAlign: 'left', fontSize: '1.3rem' }}>SuperCalcee</h1>
+          </div>
           <button
             className="mobile-nav-close"
             onClick={() => setIsMobileNavOpen(false)}
@@ -407,7 +427,8 @@ function App() {
         {navItems.map(item => {
           const isStore = item.id === 'store';
           return (
-            <div 
+            <button
+              type="button"
               key={item.id}
               className={`nav-item ${activeTab === item.id ? 'active' : ''}`}
               onClick={() => { 
@@ -431,7 +452,7 @@ function App() {
                   {installedPackIds.length}
                 </span>
               )}
-            </div>
+            </button>
           );
         })}
       </aside>
