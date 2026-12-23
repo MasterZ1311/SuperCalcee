@@ -16,7 +16,7 @@
  * @license MIT
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { CONSTANTS } from '../data/constants';
 import { Search, Sparkles, X } from 'lucide-react';
 
@@ -28,6 +28,25 @@ const ConstantsDropdown = ({ onSelect }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [category, setCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleClickOutside = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setIsOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
 
   const categories = useMemo(() => ['All', ...Object.keys(CONSTANTS)], []);
 
@@ -57,7 +76,7 @@ const ConstantsDropdown = ({ onSelect }) => {
   }, [category, searchQuery]);
 
   return (
-    <div className="constants-dropdown" style={{ position: 'relative', display: 'inline-block' }}>
+    <div ref={containerRef} className="constants-dropdown" style={{ position: 'relative', display: 'inline-block' }}>
       {/* Dropdown Toggle Button */}
       <button 
         className="btn-dropdown"
@@ -78,7 +97,7 @@ const ConstantsDropdown = ({ onSelect }) => {
         }}
       >
         <Sparkles size={14} />
-        Insert Constant â–¾
+        Insert Constant ▾
       </button>
 
       {/* Popover Menu */}

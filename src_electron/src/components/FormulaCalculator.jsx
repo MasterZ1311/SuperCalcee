@@ -11,9 +11,10 @@
  * @license MIT
  */
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { domainsApi } from '../api';
 import { evaluateExpression } from '../utils/mathEngine';
+import { resolveFormulaConstant } from '../data/constants';
 import ConstantsDropdown from './ConstantsDropdown';
 import { RefreshCw, XCircle, Copy, Check } from 'lucide-react';
 
@@ -34,9 +35,21 @@ import { RefreshCw, XCircle, Copy, Check } from 'lucide-react';
  * @returns {JSX.Element} Rendered formula card with input fields and result pane.
  */
 const FormulaCalculator = ({ formula, onCalculationComplete }) => {
+  const constantDefaults = useMemo(() => {
+    const map = {};
+    for (const v of formula.variables) {
+      const match = resolveFormulaConstant(v, formula.id || '');
+      if (match) map[v] = match;
+    }
+    return map;
+  }, [formula.variables, formula.id]);
+
   /** @type {[Record<string, string>, React.Dispatch<React.SetStateAction<Record<string, string>>>]} Input state map */
-  const [inputs, setInputs] = useState(
-    formula.variables.reduce((acc, v) => ({ ...acc, [v]: '' }), {})
+  const [inputs, setInputs] = useState(() =>
+    formula.variables.reduce((acc, v) => {
+      const match = resolveFormulaConstant(v, formula.id || '');
+      return { ...acc, [v]: match ? String(match.value) : '' };
+    }, {})
   );
 
   /** @type {[number | string | null, React.Dispatch<React.SetStateAction<number | string | null>>]} Result state */
@@ -118,9 +131,12 @@ const FormulaCalculator = ({ formula, onCalculationComplete }) => {
             scope,
             { signal: controller.signal, timeout: 8000 }
           );
-          if (res && res.success && res.result !== undefined) {
-            calculatedVal = res.result;
-            backendSuccess = true;
+          if (res && res.success) {
+            const val = res.data?.result ?? res.result;
+            if (val !== undefined) {
+              calculatedVal = val;
+              backendSuccess = true;
+            }
           }
         } catch (apiErr) {
           if (apiErr.name === 'AbortError' || apiErr.code === 'CANCELLED') {
@@ -169,7 +185,7 @@ const FormulaCalculator = ({ formula, onCalculationComplete }) => {
   };
 
   return (
-    <div className="glass-panel" style={{ marginBottom: '1.5rem', background: 'rgba(30, 41, 59, 0.9)' }}>
+    <div className="glass-panel" style={{ marginBottom: '1.5rem', background: '#1C1C1E', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
       {/* Header Info */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
@@ -183,14 +199,37 @@ const FormulaCalculator = ({ formula, onCalculationComplete }) => {
 
       {/* Dynamic Input Grid */}
       <div className="formula-inputs" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
-        {formula.variables.map(v => (
+        {formula.variables.map(v => {
+          const constInfo = constantDefaults[v];
+          return (
           <div key={v} style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
-            <label style={{ fontSize: '0.9rem', color: '#cbd5e1' }}>{v}</label>
+            <label style={{ fontSize: '0.9rem', color: '#E5E5EA', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span>{v}</span>
+              {constInfo && (
+                <span
+                  title={`${constInfo.name} (${constInfo.unit || 'dimensionless'}) — auto-filled from CODATA`}
+                  style={{
+                    fontSize: '0.65rem',
+                    fontWeight: 700,
+                    color: '#FF9500',
+                    background: 'rgba(255, 149, 0, 0.15)',
+                    border: '1px solid rgba(255, 149, 0, 0.3)',
+                    padding: '1px 5px',
+                    borderRadius: '4px',
+                    letterSpacing: '0.03em'
+                  }}
+                >
+                  CONST
+                </span>
+              )}
+            </label>
             <div style={{ display: 'flex', gap: '0.5rem' }}>
               <input 
                 type="number" 
+                step="any"
                 value={inputs[v]} 
                 onChange={(e) => handleInputChange(v, e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') handleCalculate(); }}
                 placeholder={`Enter ${v}`}
                 style={{ flex: 1, margin: 0 }}
               />
@@ -200,7 +239,8 @@ const FormulaCalculator = ({ formula, onCalculationComplete }) => {
               />
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Calculation & Result Row */}

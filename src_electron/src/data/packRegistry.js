@@ -221,7 +221,9 @@ export const FORMULA_PACKS = [
   }
 ];
 
-const API_BASE_URL = 'http://127.0.0.1:8000';
+import { apiClient } from '../api/client.js';
+
+const getApiBaseUrl = () => apiClient.getBaseUrl();
 
 /**
  * Fetches the live formula pack catalog from the local backend or Electron IPC.
@@ -240,7 +242,7 @@ export async function fetchPacksCatalog() {
   }
 
   try {
-    const res = await fetch(`${API_BASE_URL}/api/v1/packs`, { signal: AbortSignal.timeout(2000) });
+    const res = await fetch(`${getApiBaseUrl()}/api/v1/packs`, { signal: AbortSignal.timeout(2000) });
     if (res.ok) {
       const data = await res.json();
       if (data.success && Array.isArray(data.packs)) {
@@ -256,7 +258,8 @@ export async function fetchPacksCatalog() {
     archive_filename: p.archiveFilename,
     archive_size_bytes: p.archiveSizeBytes,
     is_installed: false,
-    installed_size_bytes: 0
+    installed_size_bytes: 0,
+    is_fallback: true
   }));
 }
 
@@ -275,7 +278,7 @@ export async function fetchStorageSummary() {
   }
 
   try {
-    const res = await fetch(`${API_BASE_URL}/api/v1/packs/storage-summary`, { signal: AbortSignal.timeout(2000) });
+    const res = await fetch(`${getApiBaseUrl()}/api/v1/packs/storage-summary`, { signal: AbortSignal.timeout(2000) });
     if (res.ok) return await res.json();
   } catch {
     // Fallback
@@ -309,7 +312,7 @@ export async function installPackArchive(packId) {
   }
 
   try {
-    const res = await fetch(`${API_BASE_URL}/api/v1/packs/${encodeURIComponent(packId)}/install`, {
+    const res = await fetch(`${getApiBaseUrl()}/api/v1/packs/${encodeURIComponent(packId)}/install`, {
       method: 'POST',
       signal: AbortSignal.timeout(5000)
     });
@@ -345,7 +348,7 @@ export async function uninstallPackArchive(packId) {
   }
 
   try {
-    const res = await fetch(`${API_BASE_URL}/api/v1/packs/${encodeURIComponent(packId)}`, {
+    const res = await fetch(`${getApiBaseUrl()}/api/v1/packs/${encodeURIComponent(packId)}`, {
       method: 'DELETE',
       signal: AbortSignal.timeout(3000)
     });
@@ -370,7 +373,7 @@ export async function loadMultiplePacks(packIds) {
   const promises = packIds.map(async (id) => {
     // 1. Try fetching from installed AppData storage via API
     try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/packs/${encodeURIComponent(id)}/formulas`, {
+      const res = await fetch(`${getApiBaseUrl()}/api/v1/packs/${encodeURIComponent(id)}/formulas`, {
         signal: AbortSignal.timeout(1000)
       });
       if (res.ok) {

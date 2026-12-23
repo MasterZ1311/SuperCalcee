@@ -36,10 +36,20 @@ describe('mathEngine - evaluateExpression', () => {
     assert.equal(res, 0.3);
   });
 
-  it('returns exact zero for near-zero epsilon noise (< 1e-10)', () => {
+  it('returns exact zero for near-zero trig noise while preserving tiny physics values', () => {
     // sin(pi) in floating point is ~1.22e-16
-    const res = evaluateExpression('sin(pi)');
-    assert.equal(res, 0);
+    assert.equal(evaluateExpression('sin(pi)'), 0);
+    // Genuine quantum/physics magnitudes must NOT be clamped to 0
+    const photonEnergy = evaluateExpression('6.62607015e-34 * 5e14');
+    assert.ok(photonEnergy > 3.31e-19 && photonEnergy < 3.32e-19, `Expected ~3.313e-19, got ${photonEnergy}`);
+    assert.equal(evaluateExpression('1e-12'), 1e-12);
+  });
+
+  it('handles Complex and NaN results with readable errors instead of raw objects', () => {
+    const complexRes = evaluateExpression('sqrt(-1)');
+    assert.ok(typeof complexRes === 'string' && complexRes.startsWith('Error:'));
+    const nanRes = evaluateExpression('0 / 0');
+    assert.ok(typeof nanRes === 'string' && nanRes.startsWith('Error:'));
   });
 
   it('returns human-readable error on syntax error', () => {

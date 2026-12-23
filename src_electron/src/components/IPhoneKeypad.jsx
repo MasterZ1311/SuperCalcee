@@ -22,6 +22,12 @@ import { Sparkles } from 'lucide-react';
 /**
  * Helper to compute single-argument scientific functions.
  */
+const formatCalcNum = (num) => {
+  if (!Number.isFinite(num)) return 'Error';
+  if (num === 0) return '0';
+  return String(parseFloat(num.toPrecision(12)));
+};
+
 const computeScientific = (op, val, angleMode = 'deg') => {
   const num = parseFloat(val);
   if (isNaN(num)) return 'Error';
@@ -31,56 +37,61 @@ const computeScientific = (op, val, angleMode = 'deg') => {
 
   try {
     switch (op) {
-      case 'sin':
-        return String(parseFloat(Math.sin(angleMode === 'deg' ? toRad(num) : num).toFixed(10)));
-      case 'cos':
-        return String(parseFloat(Math.cos(angleMode === 'deg' ? toRad(num) : num).toFixed(10)));
+      case 'sin': {
+        const res = Math.sin(angleMode === 'deg' ? toRad(num) : num);
+        return Math.abs(res) <= Number.EPSILON * 4 ? '0' : formatCalcNum(res);
+      }
+      case 'cos': {
+        const res = Math.cos(angleMode === 'deg' ? toRad(num) : num);
+        return Math.abs(res) <= Number.EPSILON * 4 ? '0' : formatCalcNum(res);
+      }
       case 'tan': {
         const rad = angleMode === 'deg' ? toRad(num) : num;
         if (Math.abs(Math.cos(rad)) < 1e-12) return 'Error';
-        return String(parseFloat(Math.tan(rad).toFixed(10)));
+        const res = Math.tan(rad);
+        return Math.abs(res) <= Number.EPSILON * 4 ? '0' : formatCalcNum(res);
       }
       case 'asin': {
         if (num < -1 || num > 1) return 'Error';
         const rad = Math.asin(num);
-        return String(parseFloat((angleMode === 'deg' ? toDeg(rad) : rad).toFixed(10)));
+        return formatCalcNum(angleMode === 'deg' ? toDeg(rad) : rad);
       }
       case 'acos': {
         if (num < -1 || num > 1) return 'Error';
         const rad = Math.acos(num);
-        return String(parseFloat((angleMode === 'deg' ? toDeg(rad) : rad).toFixed(10)));
+        return formatCalcNum(angleMode === 'deg' ? toDeg(rad) : rad);
       }
       case 'atan': {
         const rad = Math.atan(num);
-        return String(parseFloat((angleMode === 'deg' ? toDeg(rad) : rad).toFixed(10)));
+        return formatCalcNum(angleMode === 'deg' ? toDeg(rad) : rad);
       }
       case 'ln':
         if (num <= 0) return 'Error';
-        return String(parseFloat(Math.log(num).toFixed(10)));
+        return formatCalcNum(Math.log(num));
       case 'log10':
         if (num <= 0) return 'Error';
-        return String(parseFloat(Math.log10(num).toFixed(10)));
+        return formatCalcNum(Math.log10(num));
       case 'sqrt':
         if (num < 0) return 'Error';
-        return String(parseFloat(Math.sqrt(num).toFixed(10)));
+        return formatCalcNum(Math.sqrt(num));
       case 'cbrt':
-        return String(parseFloat(Math.cbrt(num).toFixed(10)));
+        return formatCalcNum(Math.cbrt(num));
       case 'sqr':
-        return String(parseFloat((num * num).toFixed(10)));
+        return formatCalcNum(num * num);
       case 'cube':
-        return String(parseFloat((num * num * num).toFixed(10)));
+        return formatCalcNum(num * num * num);
       case 'inv':
         if (num === 0) return 'Error';
-        return String(parseFloat((1 / num).toFixed(10)));
+        return formatCalcNum(1 / num);
       case 'exp':
-        return String(parseFloat(Math.exp(num).toFixed(10)));
+        return formatCalcNum(Math.exp(num));
       case 'pow10':
-        return String(parseFloat(Math.pow(10, num).toFixed(10)));
+        return formatCalcNum(Math.pow(10, num));
       case 'fact': {
         if (num < 0 || !Number.isInteger(num) || num > 170) return 'Error';
         let res = 1;
         for (let i = 2; i <= num; i++) res *= i;
-        return String(res);
+        return formatCalcNum(res);
       }
       default:
         return val;
@@ -100,18 +111,18 @@ const performCalculation = (operator, firstOperand, secondOperand) => {
 
   switch (operator) {
     case '+':
-      return String(parseFloat((a + b).toFixed(10)));
+      return formatCalcNum(a + b);
     case '-':
-      return String(parseFloat((a - b).toFixed(10)));
+      return formatCalcNum(a - b);
     case '×':
     case '*':
-      return String(parseFloat((a * b).toFixed(10)));
+      return formatCalcNum(a * b);
     case '÷':
     case '/':
       if (b === 0) return 'Error';
-      return String(parseFloat((a / b).toFixed(10)));
+      return formatCalcNum(a / b);
     case '^':
-      return String(parseFloat(Math.pow(a, b).toFixed(10)));
+      return formatCalcNum(Math.pow(a, b));
     default:
       return secondOperand;
   }
@@ -389,6 +400,9 @@ const IPhoneKeypad = ({ onCalculationComplete }) => {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
+      padding: 0,
+      minWidth: 0,
+      width: '100%',
       fontSize: isScientific ? '1.1rem' : '1.5rem',
       borderRadius: '50%',
       cursor: 'pointer',
@@ -532,8 +546,8 @@ const IPhoneKeypad = ({ onCalculationComplete }) => {
       {/* Calculator Buttons Grid */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: isScientific ? 'repeat(7, 1fr)' : 'repeat(4, 1fr)',
-        gap: '12px'
+        gridTemplateColumns: isScientific ? 'repeat(7, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))',
+        gap: isScientific ? '10px' : '12px'
       }}>
         {/* Scientific Columns (Rendered if isScientific === true) */}
         {isScientific && (

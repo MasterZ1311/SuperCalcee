@@ -44,7 +44,7 @@ const PRESETS = {
   solve: ['x**2 - 9 = 0', '2*x + 5 = 15', 'x**3 - 4*x = 0', 'exp(x) - 1 = 0'],
 };
 
-const CASStudio = () => {
+const CASStudio = ({ onCalculationComplete }) => {
   const [activeOp, setActiveOp] = useState('simplify');
   const [expr, setExpr] = useState(PRESETS.simplify[0]);
   const [variable, setVariable] = useState('x');
@@ -102,32 +102,34 @@ const CASStudio = () => {
 
     try {
       let res;
+      const normalizedExpr = expr.replace(/\^/g, '**');
+      const normalizedApproach = approach.replace(/\^/g, '**');
       const options = { signal: controller.signal, timeout: 10000 };
 
       switch (activeOp) {
         case 'simplify':
-          res = await cas.simplify(expr, options);
+          res = await cas.simplify(normalizedExpr, options);
           break;
         case 'factor':
-          res = await cas.factor(expr, options);
+          res = await cas.factor(normalizedExpr, options);
           break;
         case 'expand':
-          res = await cas.expand(expr, options);
+          res = await cas.expand(normalizedExpr, options);
           break;
         case 'differentiate':
-          res = await cas.differentiate(expr, variable, options);
+          res = await cas.differentiate(normalizedExpr, variable, options);
           break;
         case 'integrate':
-          res = await cas.integrate(expr, variable, options);
+          res = await cas.integrate(normalizedExpr, variable, options);
           break;
         case 'limit':
-          res = await cas.limit(expr, variable, approach, options);
+          res = await cas.limit(normalizedExpr, variable, normalizedApproach, options);
           break;
         case 'solve':
-          res = await cas.solve(expr, variable, options);
+          res = await cas.solve(normalizedExpr, variable, options);
           break;
         default:
-          res = await cas.simplify(expr, options);
+          res = await cas.simplify(normalizedExpr, options);
       }
 
       const elapsed = Math.round(performance.now() - start);
@@ -136,6 +138,14 @@ const CASStudio = () => {
 
       if (res.success) {
         setResult(res.data);
+        if (onCalculationComplete) {
+          onCalculationComplete({
+            timestamp: new Date().toLocaleTimeString(),
+            formulaName: `CAS: ${currentOpConfig.label}`,
+            expression: expr,
+            result: Array.isArray(res.data) ? `[ ${res.data.join(', ')} ]` : String(res.data),
+          });
+        }
       } else {
         setError(res.error);
       }
@@ -175,7 +185,7 @@ const CASStudio = () => {
         flexWrap: 'wrap',
         gap: '8px',
         padding: '6px',
-        background: 'rgba(15, 23, 42, 0.6)',
+        background: '#1C1C1E',
         borderRadius: '12px',
         border: '1px solid rgba(255, 255, 255, 0.08)',
         marginBottom: '1.5rem',
@@ -203,9 +213,9 @@ const CASStudio = () => {
       </div>
 
       {/* Main Studio Card */}
-      <div className="glass-panel" style={{ background: 'rgba(30, 41, 59, 0.85)', padding: '1.5rem', borderRadius: '16px' }}>
+      <div className="glass-panel" style={{ background: '#1C1C1E', padding: '1.5rem', borderRadius: '16px', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
         {/* Operation Description */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#94a3b8', fontSize: '0.9rem', marginBottom: '1rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#A5A5A5', fontSize: '0.9rem', marginBottom: '1rem' }}>
           <Info size={16} />
           <span>{currentOpConfig.desc}</span>
         </div>
@@ -213,20 +223,21 @@ const CASStudio = () => {
         {/* Input Controls */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '1.2rem' }}>
           <div>
-            <label style={{ display: 'block', fontSize: '0.85rem', color: '#cbd5e1', marginBottom: '4px' }}>
-              Mathematical Expression:
+            <label style={{ display: 'block', fontSize: '0.85rem', color: '#E5E5EA', marginBottom: '4px' }}>
+              Mathematical Expression (supports <code>^</code> or <code>**</code>):
             </label>
             <input
               type="text"
               value={expr}
               onChange={(e) => setExpr(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') handleCompute(); }}
               placeholder={currentOpConfig.placeholder}
               style={{
                 width: '100%',
                 padding: '12px 16px',
                 fontSize: '1.1rem',
                 fontFamily: 'monospace',
-                background: '#0f172a',
+                background: '#000',
                 border: '1px solid rgba(255, 255, 255, 0.15)',
                 borderRadius: '8px',
                 color: '#fff',
@@ -240,19 +251,20 @@ const CASStudio = () => {
             <div style={{ display: 'grid', gridTemplateColumns: currentOpConfig.hasApproach ? '1fr 1fr' : '1fr', gap: '1rem' }}>
               {currentOpConfig.hasVar && (
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', color: '#cbd5e1', marginBottom: '4px' }}>
+                  <label style={{ display: 'block', fontSize: '0.85rem', color: '#E5E5EA', marginBottom: '4px' }}>
                     Target Variable:
                   </label>
                   <input
                     type="text"
                     value={variable}
                     onChange={(e) => setVariable(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') handleCompute(); }}
                     style={{
                       width: '100%',
                       padding: '10px 14px',
                       fontSize: '1rem',
                       fontFamily: 'monospace',
-                      background: '#0f172a',
+                      background: '#000',
                       border: '1px solid rgba(255, 255, 255, 0.15)',
                       borderRadius: '8px',
                       color: '#fff',
@@ -264,20 +276,21 @@ const CASStudio = () => {
 
               {currentOpConfig.hasApproach && (
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', color: '#cbd5e1', marginBottom: '4px' }}>
+                  <label style={{ display: 'block', fontSize: '0.85rem', color: '#E5E5EA', marginBottom: '4px' }}>
                     Point of Approach:
                   </label>
                   <input
                     type="text"
                     value={approach}
                     onChange={(e) => setApproach(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') handleCompute(); }}
                     placeholder="0, oo, -oo, or value"
                     style={{
                       width: '100%',
                       padding: '10px 14px',
                       fontSize: '1rem',
                       fontFamily: 'monospace',
-                      background: '#0f172a',
+                      background: '#000',
                       border: '1px solid rgba(255, 255, 255, 0.15)',
                       borderRadius: '8px',
                       color: '#fff',
@@ -393,7 +406,7 @@ const CASStudio = () => {
         {result !== null && !error && (
           <div style={{
             marginTop: '1.5rem',
-            background: '#090d16',
+            background: '#000',
             border: '1px solid rgba(255, 149, 0, 0.4)',
             borderRadius: '12px',
             padding: '1.2rem',

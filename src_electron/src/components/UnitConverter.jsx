@@ -15,7 +15,8 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { ArrowLeftRight, Copy, Check, Sparkles } from 'lucide-react';
+import { ArrowLeftRight, Copy, Check, Sparkles, Play } from 'lucide-react';
+import { domainsApi } from '../api/index.js';
 
 const UNIT_CATEGORIES = {
   Length: {
@@ -191,7 +192,7 @@ function convertTemperature(value, from, to) {
   return kelvin;
 }
 
-const UnitConverter = () => {
+const UnitConverter = ({ onCalculationComplete }) => {
   const [activeCategory, setActiveCategory] = useState('Length');
   const [inputValue, setInputValue] = useState('1');
   const [fromUnit, setFromUnit] = useState(() => {
@@ -203,6 +204,38 @@ const UnitConverter = () => {
     return cat.special ? cat.units[1] : Object.keys(cat.units)[6]; // Feet
   });
   const [copiedKey, setCopiedKey] = useState(null);
+  const [sympyExpr, setSympyExpr] = useState('100 * kilometer / hour');
+  const [sympyTarget, setSympyTarget] = useState('meter / second');
+  const [sympyResult, setSympyResult] = useState(null);
+  const [sympyError, setSympyError] = useState(null);
+  const [sympyLoading, setSympyLoading] = useState(false);
+
+  const handleSympyConvert = async () => {
+    setSympyLoading(true);
+    setSympyError(null);
+    setSympyResult(null);
+    try {
+      const res = await domainsApi.units.convert(sympyExpr, sympyTarget, { timeout: 8000 });
+      if (res && res.success) {
+        const val = String(res.data?.result ?? res.data ?? res.result);
+        setSympyResult(val);
+        if (onCalculationComplete) {
+          onCalculationComplete({
+            timestamp: new Date().toLocaleTimeString(),
+            formulaName: 'Dimensional Unit Convert',
+            expression: `${sympyExpr} → ${sympyTarget}`,
+            result: val,
+          });
+        }
+      } else {
+        setSympyError(res?.error?.message || res?.detail || 'Conversion failed.');
+      }
+    } catch (err) {
+      setSympyError(err.message || 'Backend unreachable.');
+    } finally {
+      setSympyLoading(false);
+    }
+  };
 
   const categoryConfig = UNIT_CATEGORIES[activeCategory];
   const unitKeys = categoryConfig.special ? categoryConfig.units : Object.keys(categoryConfig.units);
@@ -428,6 +461,46 @@ const UnitConverter = () => {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* SymPy Dimensional Expression Converter */}
+      <div className="glass-panel" style={{ background: '#1C1C1E', border: '1px solid rgba(255,255,255,0.08)' }}>
+        <h4 style={{ color: '#FF9500', margin: '0 0 0.75rem 0', fontSize: '1rem' }}>
+          Compound Dimensional Converter (SymPy Backend)
+        </h4>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: '10px', alignItems: 'center' }}>
+          <input
+            type="text"
+            value={sympyExpr}
+            onChange={(e) => setSympyExpr(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') handleSympyConvert(); }}
+            placeholder="e.g. 100 * kilometer / hour"
+            style={{ fontFamily: 'monospace', fontSize: '0.9rem' }}
+          />
+          <input
+            type="text"
+            value={sympyTarget}
+            onChange={(e) => setSympyTarget(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') handleSympyConvert(); }}
+            placeholder="e.g. meter / second"
+            style={{ fontFamily: 'monospace', fontSize: '0.9rem' }}
+          />
+          <button
+            type="button"
+            onClick={handleSympyConvert}
+            disabled={sympyLoading}
+            style={{ background: '#FF9500', color: '#000', padding: '10px 16px', display: 'flex', alignItems: 'center', gap: '6px' }}
+          >
+            <Play size={14} fill="#000" />
+            {sympyLoading ? '...' : 'Convert'}
+          </button>
+        </div>
+        {sympyError && <p style={{ color: '#fca5a5', fontSize: '0.85rem', marginTop: '0.75rem' }}>{sympyError}</p>}
+        {sympyResult && !sympyError && (
+          <div style={{ marginTop: '0.75rem', background: '#000', border: '1px solid rgba(255,149,0,0.35)', borderRadius: '8px', padding: '10px 14px', fontFamily: 'monospace', color: '#fff', fontSize: '1.05rem' }}>
+            {sympyResult}
+          </div>
+        )}
       </div>
 
       {/* All Equivalents Matrix */}

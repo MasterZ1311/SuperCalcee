@@ -120,7 +120,7 @@ if allowed_origins_env:
         CORSMiddleware,
         allow_origins=allowed_origins,
         allow_credentials=True,
-        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type", "Authorization", "X-Request-ID", "Accept"],
     )
 else:
@@ -137,7 +137,7 @@ else:
         allow_origins=allowed_origins,
         allow_origin_regex=lan_origin_regex,
         allow_credentials=True,
-        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type", "Authorization", "X-Request-ID", "Accept"],
     )
 
@@ -1137,8 +1137,19 @@ app.include_router(v1_router, tags=["core"])
 
 @app.post("/shutdown", summary="Graceful Server Shutdown")
 def shutdown_server(request: Request) -> Dict[str, Any]:
-    """Allows authorized local callers to request graceful shutdown."""
+    """Allows authorized local loopback callers to request graceful shutdown."""
     req_id = get_request_id(request)
+    client_host = request.client.host if request.client else ""
+    shutdown_token = os.getenv("SUPERCALCEE_SHUTDOWN_TOKEN")
+    provided_token = request.headers.get("X-Shutdown-Token")
+
+    is_loopback = client_host in {"127.0.0.1", "::1", "localhost", "testclient"}
+    token_ok = bool(shutdown_token) and provided_token == shutdown_token
+    if not (is_loopback or token_ok):
+        raise HTTPException(
+            status_code=403,
+            detail="Shutdown is restricted to local loopback callers.",
+        )
 
     def _delayed_exit():
         import time

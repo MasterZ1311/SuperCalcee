@@ -120,11 +120,9 @@ const FormulaStore = ({ installedPackIds, onToggleInstall }) => {
       setStorageSummary(updatedSummary);
     } catch (err) {
       console.error('Pack action error:', err);
-      // Fallback to toggle
-      onToggleInstall(packId);
       setStatusMessage({
         type: 'error',
-        text: `Error updating pack: ${err.message || 'Unknown error'}`
+        text: `Failed to update pack: ${err.message || 'Backend unavailable'}`
       });
     } finally {
       setLoadingPacks(prev => ({ ...prev, [packId]: false }));
@@ -191,7 +189,7 @@ const FormulaStore = ({ installedPackIds, onToggleInstall }) => {
         }}>
           <Info size={16} color="#FF9500" style={{ flexShrink: 0 }} />
           <span>
-            <strong>Option B Active:</strong> Formula packs ship as local compressed .zip files. Clicking <em>"Extract & Install"</em> unzips the pack to your system's AppData directory completely offline. Uninstalling deletes extracted files to reclaim storage.
+            <strong>Offline-First Packs:</strong> Formula packs ship as local compressed <code>.zip</code> archives. Clicking <em>"Extract &amp; Install"</em> activates a pack locally with zero internet required. Uninstalling deletes extracted files to reclaim storage.
           </span>
         </div>
 
@@ -327,7 +325,7 @@ const FormulaStore = ({ installedPackIds, onToggleInstall }) => {
                       <Archive size={12} color="#FF9500" />
                       Archive: <strong>{formatBytes(pack.archiveSizeBytes)}</strong> .zip
                     </span>
-                    <span>â€¢</span>
+                    <span>•</span>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                       <HardDrive size={12} color="#007AFF" />
                       Extracted: <strong>{formatBytes(pack.uncompressedBytes)}</strong>
